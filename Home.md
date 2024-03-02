@@ -108,22 +108,24 @@ from xarray_selafin.xarray_backend import SelafinAccessor
 
 x= np.random.rand(100)
 y= np.random.rand(100)
-
 ikle = Delaunay(np.vstack((x, y)).T).simplices
 
 # Creating a minimal dataset
 ds = xr.Dataset(
     {
-        "S": (("time", "node"), np.random.rand(10, 100,1)),
+        "S": (("time", "node"), np.random.rand(10, 100)),
         # Add other variables as needed
     },
     coords={
         "x": ("node", x), 
         "y": ("node", y), 
-        'ikle2':  (('nelem2', 'ndp2'), ikle),
+        "time": pd.date_range("2020-01-01", periods=10),
         # Add "ikle2" or "ikle3" as required by your mesh
     }
 )
+ds.attrs['ikle2'] = ikle
 
+# Writing to a SELAFIN file
 ds.selafin.write("path_to_output.slf")
+
 ```
