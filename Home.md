@@ -108,7 +108,7 @@ from xarray_selafin.xarray_backend import SelafinAccessor
 
 x= np.random.rand(100)
 y= np.random.rand(100)
-ikle = Delaunay(np.vstack((x, y)).T).simplices
+ikle = Delaunay(np.vstack((x, y)).T).simplices + 1 # IKLE tables are 1-indexed (starting from 1)
 
 # Creating a minimal dataset
 ds = xr.Dataset(
