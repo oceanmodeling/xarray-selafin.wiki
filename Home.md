@@ -96,6 +96,11 @@ All attributes are optional except `ikle2`:
 | variables  | Dictionary with variable names and units (key is variable abbreviation) | -                        |
 | date_start | Starting date with integers (year to seconds)                           | (from first time serie)  |
 
+## Variables
+
+Check the variables you can create 
+in [variables_2d](https://github.com/seareport/xarray-selafin/blob/main/xarray_selafin/variable/variables_2d.py) and [variables_3d](https://github.com/seareport/xarray-selafin/blob/main/xarray_selafin/variable/variables_3d.py)
+
 
 ## Create a selafin from scratch
 
