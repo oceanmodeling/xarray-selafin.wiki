@@ -14,24 +14,29 @@ pip install xarray-selafin
 
 ```python
 import xarray as xr
+
+# 
 ds = xr.open_dataset("tests/data/r3d_tidal_flats.slf", engine="selafin")
 ds = xr.open_dataset("tests/data/r3d_tidal_flats.slf", lang="fr", engine="selafin")  # if variables are in French
+
+with xr.open_dataset("tests/data/r3d_tidal_flats.slf", engine="selafin") as ds:
+    print(ds)
 ```
 
 ```
-<xarray.Dataset>
-Dimensions:  (time: 17, node: 648, plan: 21)
+<xarray.Dataset> Size: 5MB
+Dimensions:  (time: 17, plan: 21, node: 648)
 Coordinates:
-    x        (node) float32 ...
-    y        (node) float32 ...
-  * time     (time) datetime64[ns] 1900-01-01 ... 1900-01-02T20:26:40
-Dimensions without coordinates: node, plan
+    x        (node) float32 3kB ...
+    y        (node) float32 3kB ...
+  * time     (time) datetime64[ns] 136B 1900-01-01 ... 1900-01-02T20:26:40
+Dimensions without coordinates: plan, node
 Data variables:
-    Z        (time, node, plan) <class 'numpy.float64'> ...
-    U        (time, node, plan) <class 'numpy.float64'> ...
-    V        (time, node, plan) <class 'numpy.float64'> ...
-    W        (time, node, plan) <class 'numpy.float64'> ...
-    MUD      (time, node, plan) <class 'numpy.float64'> ...
+    Z        (time, plan, node) float32 925kB ...
+    U        (time, plan, node) float32 925kB ...
+    V        (time, plan, node) float32 925kB ...
+    W        (time, plan, node) float32 925kB ...
+    MUD      (time, plan, node) float32 925kB ...
 Attributes:
     title:       Sloped flume Rouse profile test
     language:    en
@@ -59,6 +64,12 @@ ds = ds.assign(UTIMES100=lambda x: x.U * 100)  # Add a new variable
 ds.drop_vars(["W"])  # Remove variable `VELOCITY W`
 ```
 
+## Extracting a specific layer from a 3D DataSet
+
+```python
+ds_bottom = ds.selafin.get_dataset_as_2d(plan=0)  # bottom layer
+```
+
 ## Write Selafin
 
 ```python
@@ -68,9 +79,14 @@ ds.selafin.write("output_file.slf")
 ## DataSet content
 
 ### Dimensions
-* time
-* node
-* plan (only in 3D)
+In 2D:
+1. time
+2. node
+
+in 3D:
+1. time
+2. plan
+3. node
  
 ### Coordinates
 
@@ -84,17 +100,17 @@ ds.selafin.write("output_file.slf")
 
 All attributes are optional except `ikle2`:
 
-| Attribute  | Description                                                             | Default value            | 
-|------------|-------------------------------------------------------------------------|--------------------------|
-| title      | Serafin title                                                           | "" (empty string)        |
-| language   | Language for variable detection                                         | "en"                     |
-| float_size | Float size                                                              | 4 (single precision)     |
-| endian     | File endianness                                                         | ">"                      |
-| params     | Table of integer parameters                                             | (can be rebuilt)         |
-| ikle2      | Connectivity table in 2D (1-indexed)                                    | -                        |
-| ikle3      | Connectivity table in 3D (1-indexed, only in 3D, optional)              | (can be rebuilt from 2D) |
-| variables  | Dictionary with variable names and units (key is variable abbreviation) | -                        |
-| date_start | Starting date with integers (year to seconds)                           | (from first time serie)  |
+| Attribute  | Description                                                             | Default value                  |
+|------------|-------------------------------------------------------------------------|--------------------------------|
+| title      | Serafin title                                                           | "Converted with array-serafin" |
+| language   | Language for variable detection                                         | "en"                           |
+| float_size | Float size                                                              | 4 (single precision)           |
+| endian     | File endianness                                                         | ">"                            |
+| params     | Table of integer parameters                                             | (can be rebuilt)               |
+| ikle2      | Connectivity table in 2D (1-indexed)                                    | -                              |
+| ikle3      | Connectivity table in 3D (1-indexed, only in 3D, optional)              | (can be rebuilt from 2D)       |
+| variables  | Dictionary with variable names and units (key is variable abbreviation) | -                              |
+| date_start | Starting date with integers (year to seconds)                           | (from first time serie)        |
 
 ## Variables
 
@@ -113,7 +129,7 @@ from xarray_selafin.xarray_backend import SelafinAccessor
 
 x= np.random.rand(100)
 y= np.random.rand(100)
-ikle = Delaunay(np.vstack((x, y)).T).simplices + 1 # IKLE tables are 1-indexed (starting from 1)
+ikle = Delaunay(np.vstack((x, y)).T).simplices + 1  # IKLE tables are 1-indexed (starting from 1)
 
 # Creating a minimal dataset
 ds = xr.Dataset(
@@ -125,12 +141,12 @@ ds = xr.Dataset(
         "x": ("node", x), 
         "y": ("node", y), 
         "time": pd.date_range("2020-01-01", periods=10),
-        # Add "ikle2" or "ikle3" as required by your mesh
+    },
+    attrs={
+        "ikle2": ikle,
     }
 )
-ds.attrs['ikle2'] = ikle
 
 # Writing to a SELAFIN file
 ds.selafin.write("path_to_output.slf")
-
 ```
